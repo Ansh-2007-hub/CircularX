@@ -1,43 +1,66 @@
-# CircularX
+<div align="center">
+  <img src="docs/banner.svg" alt="CircularX banner" width="100%" />
+</div>
 
-**Give old electronics a second life.**
+<h1 align="center">CircularX</h1>
 
-CircularX is an e-waste platform for households, offices and recycling hubs. Upload a photo or a CSV of devices, get a device type with a material breakdown and an estimated value, book a doorstep pickup or a hub drop-off, and see the recovered material move through an inventory and a bulk-buyer marketplace.
+<p align="center"><b>Give old electronics a second life.</b></p>
 
-React + Vite client, Express server, mock data so the whole flow runs without a database.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=20232A" alt="React 18" />
+  <img src="https://img.shields.io/badge/Express-API-000000?logo=express&logoColor=white" alt="Express" />
+  <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Map-Leaflet-199900?logo=leaflet&logoColor=white" alt="Leaflet" />
+</p>
+
+<p align="center">
+  <a href="#modules">Modules</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#api">API</a> ·
+  <a href="#limits">Limits</a>
+</p>
 
 ---
 
+CircularX is an e-waste platform for households, offices and recycling hubs. Upload a photo or a CSV of devices. Get a device type, a material breakdown and an estimated value. Book a doorstep pickup or a hub drop-off. Then follow the recovered material through inventory and a bulk-buyer marketplace.
+
+The whole flow runs without a database: the server answers from a mock catalogue, so you can demo it offline.
+
+## At a glance
+
+| | |
+|---|---|
+| **Type** | Two-tier web app (client + API) |
+| **Client** | React 18, Vite, Leaflet, Recharts |
+| **Server** | Express on port 3001, in-memory mock data |
+| **Spec** | [`SPEC.md`](./SPEC.md) — colours, components, acceptance criteria |
+
 ## Modules
 
-| Module | What it does | Where |
-|---|---|---|
-| 🔍 **Device recognition** | Upload an image or a CSV. The server matches the file against a price catalogue of phones, laptops, tablets, watches, cars, consoles, drones and appliances. Each match returns a condition, a material breakdown (gold, silver, copper, aluminium, plastic, battery and more) and an estimated value. A CSV is parsed row by row. | `client/src/pages/AIRecognition.jsx`, `server/routes/ai.js` |
-| 📅 **Pickup and drop scheduler** | Choose doorstep pickup or a partner hub, a date, a time slot and a location on a Leaflet map. The server returns a booking with a QR code image for hub check-in. | `client/src/pages/Scheduler.jsx`, `server/routes/schedule.js` |
-| 📊 **Inventory dashboard** | Total weight, recovered gold, silver, copper, aluminium and plastic, CO2 and energy saved, landfill diverted, stock and revenue. Inventory has filters and sorting. | `client/src/pages/Dashboard.jsx`, `server/routes/inventory.js` |
-| 🛒 **Marketplace** | Available lots by category, item detail and a purchase request flow. | `server/routes/marketplace.js` |
-| 🔔 **Notifications** | Booking and purchase updates, unread count, pickup reminders and a summary mail route. | `server/routes/notifications.js` |
-| 💳 **Payment** | Wallet, invoice and payment routes for marketplace orders. | `server/routes/payment.js` |
-
-## Screens
-
-`Splash` → `Login` → `Home` → `AIRecognition` / `Scheduler` / `Dashboard`
+| Module | What it does |
+|---|---|
+| **Device recognition** | Upload an image or a CSV. The server matches the file against a price catalogue of phones, laptops, tablets, watches, cars, consoles, drones and appliances, and returns a condition, a material breakdown (gold, silver, copper, aluminium, plastic, battery) and an estimated value. |
+| **Pickup scheduler** | Doorstep pickup or a partner hub, with a date, a time slot and a location on a Leaflet map. The server returns a booking with a QR code for hub check-in. |
+| **Inventory dashboard** | Total weight, recovered metals, CO₂ and energy saved, landfill diverted, stock and revenue, with filters and sorting. |
+| **Marketplace** | Available lots by category, item detail, and a purchase request flow. |
+| **Notifications** | Booking and purchase updates, unread count, pickup reminders, a summary mail route. |
+| **Payment** | Wallet, invoice and payment routes for marketplace orders. |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     subgraph Client
-      R[React 18 + Vite]
+      R[React 18 + Vite :5173]
       L[Leaflet map]
     end
     subgraph Server
-      E[Express API :3001]
-      AI[routes/ai.js<br/>catalogue match]
-      S[routes/schedule.js<br/>QR code]
-      I[routes/inventory.js]
-      M[routes/marketplace.js]
-      P[routes/payment.js]
+      E[Express :3001]
+      AI[ai.js<br/>catalogue match]
+      S[schedule.js<br/>QR code]
+      I[inventory.js]
+      M[marketplace.js]
+      P[payment.js]
     end
     R --> L
     R -->|/api/*| E
@@ -48,7 +71,40 @@ flowchart LR
     E --> P
 ```
 
-The client calls the API through `client/src/services/api.js`. Vite serves on port 5173 and proxies `/api` to `http://localhost:3001`.
+The client calls the API through `client/src/services/api.js`. Vite proxies `/api` to `http://localhost:3001`.
+
+## Quick start
+
+**Server**
+
+```bash
+cd server
+npm install
+cp .env.example .env       # optional for the demo
+npm start                  # http://localhost:3001
+```
+
+**Client** (second terminal)
+
+```bash
+cd client
+npm install
+npm run dev               # http://localhost:5173
+```
+
+Screens: `Splash` → `Login` → `Home` → `AIRecognition` / `Scheduler` / `Dashboard`.
+
+## Configuration
+
+| Variable | Needed for |
+|---|---|
+| `PORT` | API port. Default `3001` |
+| `BASE44_API_KEY` | Optional base44 access |
+| `BASE44_APP_ID` | Optional base44 app |
+| `IMGBB_API_KEY` | Image hosting for uploaded photos |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Google services |
+
+No variable is required for the demo flow.
 
 ## API
 
@@ -57,7 +113,7 @@ Every router is mounted under `/api`. `ai.js` and `serpApiRoutes` share the `/ap
 | Method | Route | Purpose |
 |---|---|---|
 | `POST` | `/api/ai/recognize` | Recognise one uploaded file and value it |
-| `POST` | `/api/ai/recognize-multiple` | Recognise several uploaded files |
+| `POST` | `/api/ai/recognize-multiple` | Recognise several files |
 | `GET` | `/api/ai/device-types` | Supported device types |
 | `GET` | `/api/ai/recent-searches` | Recent searches |
 | `GET` | `/api/ai/search-stats` | Search counters |
@@ -99,42 +155,7 @@ Every router is mounted under `/api`. `ai.js` and `serpApiRoutes` share the `/ap
 | `POST` | `/api/payment/green-credits/add` | Add green credits |
 | `GET` | `/api/health` | Health check |
 
-## Run locally
-
-Two terminals, or two commands.
-
-**Server**
-
-```bash
-cd server
-npm install
-cp .env.example .env       # optional for the demo; the API works with mock data
-npm start                  # http://localhost:3001
-```
-
-**Client**
-
-```bash
-cd client
-npm install
-npm run dev               # http://localhost:5173
-```
-
-The full specification is in [SPEC.md](./SPEC.md): colours, type scale, components, mock data and acceptance criteria.
-
-### Environment (server)
-
-| Variable | Needed for |
-|---|---|
-| `PORT` | API port. Default `3001`. |
-| `BASE44_API_KEY` | Optional Base44 access |
-| `BASE44_APP_ID` | Optional Base44 app |
-| `IMGBB_API_KEY` | Image hosting for uploaded photos |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Google services |
-
-No variable is required for the demo flow.
-
-## Project layout
+## Project structure
 
 ```text
 .
@@ -154,15 +175,15 @@ No variable is required for the demo flow.
 
 ## Design language
 
-`SPEC.md` sets deep teal `#0D4F4F`, amber `#F5A623` and eco green `#2ECC71` on a light grey base, with Sora for headings, DM Sans for body and a 12 px card radius with a soft teal shadow.
+`SPEC.md` sets deep teal `#0D4F4F`, amber `#F5A623` and eco green `#2ECC71` on a light grey base, with Sora for headings, DM Sans for body, a 12 px card radius and a soft teal shadow.
 
 ## Limits
 
-- Recognition is a **catalogue lookup by file name**, not an image classifier. `@tensorflow/tfjs` and `@tensorflow-models/mobilenet` are installed but the client does not use them yet. An unknown file name falls back to a default entry.
+- Recognition is a **catalogue lookup by file name**, not an image classifier. `@tensorflow/tfjs` and `@tensorflow-models/mobilenet` are installed but unused. An unknown file name falls back to a default entry.
 - Values are estimates from a hard-coded price table in Indian rupees.
-- Inventory and bookings mutate in-memory mock arrays. A server restart clears them. There is no database.
+- Inventory and bookings mutate in-memory arrays. A restart clears them. There is no database.
 - Payment, invoice and email routes are demo endpoints, not live integrations.
-- Login is a screen in the client, not an auth service.
+- Login is a screen, not an auth service.
 
 ## License
 
