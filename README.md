@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/banner.svg" alt="CircularX banner" width="100%" />
+  <img src=".github/assets/banner.png" alt="CircularX banner" width="100%" />
 </div>
 
 <h1 align="center">CircularX</h1>
